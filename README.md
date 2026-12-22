@@ -1,4 +1,4 @@
-# 📊 End-to-End Vendor Performance Analysis
+# 📊 End-to-End Vendor Performance Analysis Project
 
 An end-to-end data analytics project using **PostgreSQL, Python, and Power BI** to evaluate vendor performance, sales, profitability, purchasing patterns, and inventory efficiency using 2024 retail and wholesale data.
 
