@@ -520,16 +520,6 @@ Based on the analysis, the following actions could help improve business perform
 | 6 | Identify and clear dead stock | 178 products were purchased but never sold, representing approximately $282K |
 | 7 | Standardise reporting measures | Dashboard and full-dataset figures use different filters and margin calculations |
 
-## 📦 Project Deliverables
-
-- PostgreSQL table creation and analysis scripts.
-- Python Jupyter Notebook containing data exploration, analysis, and statistical testing.
-- SQL vendor-product summary dataset.
-- Filtered analytical dataset used for the dashboard.
-- Interactive Power BI dashboard file.
-- Dashboard screenshot.
-- Detailed Vendor Performance Analysis Report.
-
 ## 🧠 Skills Demonstrated
 
 - Data cleaning and preparation.
