@@ -42,19 +42,11 @@ This project addresses the following business questions:
 ```text
 Vendor Performance Analysis/
 │
-├── data/
-│   ├── begin_inventory.csv
-│   ├── end_inventory.csv
-│   ├── purchases.csv
-│   ├── purchase_prices.csv
-│   ├── sales.csv
-│   └── vendor_invoice.csv
-│
 ├── SQL/
 │   ├── 01_vendor_db_table_creation.sql
 │   └── 02_vendor_db_exploratory_data_analysis.sql
 │
-├── notebook/
+├── notebook & final_dataset/
 │   ├── vendor_db_vendor_performance_analysis.ipynb
 │   ├── vendor_sales_summary.csv
 │   └── vendor_sales_summary_final.csv
@@ -68,7 +60,7 @@ Vendor Performance Analysis/
 ├── dashboard_icons/
 │   └── KPI and dashboard icon assets
 │
-├── Vendor Performance Analysis Report.pdf
+├── Vendor_Performance_Analysis_Report.pdf
 └── README.md
 ```
 
