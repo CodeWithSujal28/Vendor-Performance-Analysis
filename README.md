@@ -34,7 +34,6 @@ The workflow combines SQL-based data preparation, Python-driven exploratory and 
 | SQLAlchemy | Connecting Python with PostgreSQL |
 | 📊 Power BI | Interactive dashboard development |
 | Jupyter Notebook | Python analysis environment |
-| Git & GitHub | Project version control and documentation |
 
 ## 📁 Project Structure
 
@@ -99,35 +98,217 @@ The purchase, sales, and freight data were aggregated and joined to create the f
 
 **10,692 vendor-product records** across **18 columns**, covering 128 vendor names.
 
-### 2️⃣ Python Analysis & Data Filtering
+### 2️⃣ Python Analysis & Exploratory Data Analysis
 
-The SQL summary table was imported into Python using SQLAlchemy and analysed with Pandas, NumPy, Matplotlib, Seaborn, and SciPy.
+After preparing the `vendor_sales_summary` table in PostgreSQL, the dataset was imported into Python using **SQLAlchemy and Pandas** for detailed exploratory data analysis and business-focused investigation.
 
-**Analysis performed:**
+The notebook uses Pandas, NumPy, Matplotlib, Seaborn, SciPy, and SQLAlchemy to examine data quality, understand distributions, identify business patterns, and perform statistical testing.
 
-- Data inspection and summary statistics.
-- Identification of negative values, zero values, and outliers.
-- Distribution analysis using histograms and box plots.
-- Correlation analysis between key business metrics.
-- Vendor and brand performance analysis.
-- Purchase contribution and Pareto analysis.
-- Bulk purchasing and unit cost analysis.
-- Inventory turnover and unsold stock analysis.
-- Profit margin comparison and statistical hypothesis testing.
+#### 🔹 Step 1: Database Connection & Data Loading
 
-**🔎 Data Filtering**
+- Imported the required Python libraries for data manipulation, visualisation, and statistical analysis.
+- Established a connection to PostgreSQL using SQLAlchemy.
+- Loaded the `vendor_sales_summary` table into a Pandas DataFrame.
+- Sorted the records by `totalpurchasedollars` in descending order.
+- Included an alternative CSV-loading method for running the notebook without a database connection.
 
-The initial SQL dataset contained 10,692 records. For the profitable-product analysis and dashboard dataset, records were filtered using the following conditions:
+**Initial dataset:** 10,692 records and 18 columns.
 
-- Gross profit greater than zero.
-- Profit margin greater than zero.
-- Sales quantity greater than zero.
+#### 🔹 Step 2: Exploratory Data Analysis (EDA)
 
-After applying these conditions, **8,564 records remained**.
+Performed an initial examination of the dataset to understand its structure, numerical distributions, and potential data-quality issues.
 
-The removed records included products that were never sold and products whose sales did not exceed their purchase costs. The full dataset was retained for inventory and other analyses where those records were important.
+**Analysis included:**
 
-The filtered dataset was exported as `vendor_sales_summary_final.csv` and used as the Power BI dashboard source.
+- Inspected dataset dimensions and column names.
+- Generated descriptive statistics using `df.describe()`.
+- Examined numerical variables using histograms with KDE curves.
+- Used box plots to identify extreme values and potential outliers.
+- Investigated negative and zero values in important business metrics.
+
+**Key observations:**
+
+- Gross profit contained negative values, indicating products sold below their associated costs.
+- Profit margin contained negative and undefined values, including negative infinity.
+- Sales quantity and sales dollars contained zero values, indicating purchased products with no recorded sales.
+- Purchase price, actual price, freight cost, and stock turnover showed considerable variation.
+
+These observations helped identify records requiring further investigation before the main analysis.
+
+#### 🔹 Step 3: Data Filtering & Preparation
+
+After the initial EDA, the dataset was filtered to focus the subsequent profitability and performance analysis on products meeting the selected business conditions.
+
+The following conditions were applied:
+
+```python
+df = df[
+    (df["grossprofit"] > 0) &
+    (df["profitmargin"] > 0) &
+    (df["totalsalesquantity"] > 0)
+].copy()
+```
+
+This excluded records with:
+- Non-positive gross profit.
+- Non-positive profit margin.
+- Zero or negative sales quantity.
+
+<badge color="success">Final filtered dataset</badge>
+
+**8,564 records across 18 columns**, reduced from the original 10,692 records.
+
+#### 🔹 Step 4: Post-Filtering Data Analysis
+
+After filtering, the numerical distributions were examined again using histograms to understand the characteristics of the analytical dataset.
+
+Categorical analysis was also performed using count plots to examine the most frequently occurring vendor names and product descriptions.
+
+A correlation heatmap was generated to investigate relationships between numerical variables, including:
+
+- Purchase price.
+- Sales dollars.
+- Gross profit.
+- Profit margin.
+- Purchase and sales quantities.
+- Stock turnover.
+
+This helped identify patterns and relationships between purchasing, sales, and profitability metrics.
+
+#### 🔹 Step 5: Product Performance Analysis
+
+Grouped product descriptions to evaluate sales performance and average profit margins.
+
+The analysis identified products with:
+- Sales in the bottom 15% of the distribution.
+- Average profit margins in the top 15% of the distribution.
+
+A scatter plot was created to compare sales against average profit margin, highlighting products that could be considered for promotional or pricing strategies.
+
+#### 🔹 Step 6: Top Vendors & Products by Sales
+
+Aggregated sales dollars to identify the top 10 vendors and top 10 product descriptions.
+
+- Grouped sales by `vendor_name`.
+- Grouped sales by `description`.
+- Ranked both groups by total sales.
+- Visualised the results using comparative bar charts.
+
+This analysis highlighted the vendors and products contributing the highest sales revenue.
+
+#### 🔹 Step 7: Vendor Purchase Contribution & Pareto Analysis
+
+Aggregated purchase dollars, gross profit, and sales dollars by vendor to evaluate vendor contribution and purchasing dependency.
+
+Calculated each vendor's percentage contribution to total procurement:
+
+```python
+vendor_performance["purchase_contribution%"] = (
+    vendor_performance["totalpurchasedollars"] /
+    vendor_performance["totalpurchasedollars"].sum()
+) * 100
+```
+
+The analysis included:
+- Ranking vendors by total purchase dollars.
+- Calculating individual purchase contribution percentages.
+- Identifying the top 10 vendors.
+- Calculating cumulative purchase contribution.
+- Creating a Pareto chart and donut chart to visualise vendor dependency.
+
+#### 🔹 Step 8: Bulk Purchasing & Unit Cost Analysis
+
+Investigated whether larger purchase quantities were associated with lower unit purchase costs.
+
+Calculated unit purchase price:
+
+```python
+df["unitpurchaseprice"] = (
+    df["totalpurchasedollars"] /
+    df["totalpurchasequantity"]
+)
+```
+
+Divided purchase quantities into three groups using `pd.qcut()`:
+
+- Small
+- Medium
+- Large
+
+Calculated average unit purchase price for each group and visualised the distribution using a box plot.
+
+This analysis helped investigate the relationship between purchase volume and unit cost rather than assuming that larger orders automatically provide discounts.
+
+#### 🔹 Step 9: Inventory Turnover Analysis
+
+Examined inventory turnover to identify vendors associated with slower-moving products.
+
+- Selected records with stock turnover below 1.
+- Grouped the records by vendor.
+- Calculated average stock turnover for each vendor.
+- Sorted vendors in ascending order to identify the lowest turnover values.
+
+This analysis helped highlight potential inventory management issues and vendors requiring further review.
+
+#### 🔹 Step 10: Unsold Inventory & Capital Analysis
+
+Calculated the estimated value of unsold inventory using the difference between purchased and sold quantities multiplied by purchase price.
+
+```python
+df["unsoldinventoryvalue"] = (
+    df["totalpurchasequantity"] -
+    df["totalsalesquantity"]
+) * df["purchase_price"]
+```
+
+Then:
+
+- Calculated the total unsold inventory value.
+- Aggregated unsold inventory value by vendor.
+- Ranked vendors based on the estimated capital tied up in unsold stock.
+- Identified vendors contributing the most to the calculated inventory value.
+
+#### 🔹 Step 11: Confidence Interval Analysis
+
+Compared profit margins between high-sales and low-sales product records.
+
+Defined the groups using sales-dollar quartiles:
+
+- Top-sales group: records at or above the 75th percentile.
+- Low-sales group: records at or below the 25th percentile.
+
+Calculated the mean profit margin and 95% confidence interval for each group using the t-distribution.
+
+Histograms were also used to visualise the margin distributions and compare the two groups.
+
+#### 🔹 Step 12: Statistical Hypothesis Testing
+
+Performed Welch's two-sample t-test to determine whether the mean profit margins differed significantly between the high-sales and low-sales groups.
+
+**Hypotheses:**
+
+- **Null Hypothesis (H₀):** There is no significant difference in mean profit margins between the two groups.
+- **Alternative Hypothesis (H₁):** There is a significant difference in mean profit margins between the two groups.
+
+Used SciPy's `ttest_ind()` with `equal_var=False` to perform Welch's t-test.
+
+The analysis evaluated the resulting t-statistic and p-value using a 5% significance level.
+
+A statistically significant difference was observed, with a p-value below 0.001.
+
+#### 🔹 Step 13: Exporting the Final Analytical Dataset
+
+After completing the analysis, the filtered DataFrame was exported to CSV for use in Power BI.
+
+```python
+df.to_csv("vendor_sales_summary_final.csv", index=False)
+```
+
+**Final output:** `vendor_sales_summary_final.csv`
+
+This file contains the 8,564 filtered records and 18 columns used as the basis for the Power BI dashboard.
+
+**Python Analysis Outcome:** The Python workflow covered exploratory data analysis, data filtering, product and vendor performance, procurement contribution, purchasing behaviour, inventory analysis, and statistical testing. The final exported dataset provided the input for interactive Power BI visualisation.
 
 ### 3️⃣ Power BI Dashboard Development
 
